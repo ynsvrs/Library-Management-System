@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books - Library Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1>📚 Library Management System</h1>
+      <div id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="books.html">Books</a>
+        <a href="members.html" id="membersLink" style="display:none;">Members</a>
+        <a href="borrowings.html" id="borrowingsLink" style="display:none;">Borrowings</a>
+        <button id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Books Catalog</h2>
+
+    <!-- Search and Filter -->
+    <div class="card">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by title or ISBN...">
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="Biography">Biography</option>
+          <option value="Cookbook">Cookbook</option>
+          <option value="Crime">Crime</option>
+          <option value="Dystopian">Dystopian</option>
+          <option value="Erotica">Erotica</option>
+          <option value="Fairy Tale">Fairy Tale</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Fiction">Fiction</option>
+          <option value="Graphic Novel">Graphic Novel</option>
+          <option value="Historical Fiction">Historical Fiction</option>
+          <option value="History">History</option>
+          <option value="Horror">Horror</option>
+          <option value="Humor">Humor</option>
+          <option value="Memoir">Memoir</option>
+          <option value="Mystery">Mystery</option>
+          <option value="Non-Fiction">Non-Fiction</option>
+          <option value="Paranormal">Paranormal</option>
+          <option value="Philosophy">Philosophy</option>
+          <option value="Romance">Romance</option>
+          <option value="Satire">Satire</option>
+          <option value="Science">Science</option>
+          <option value="Steampunk">Steampunk</option>
+          <option value="Thriller">Thriller</option>
+          <option value="Western">Western</option>
+          <option value="Young Adult">Young Adult</option>
+</select>
+        <select id="availabilityFilter">
+          <option value="">All Books</option>
+          <option value="true">Available Only</option>
+          <option value="false">Borrowed Only</option>
+        </select>
+        <button onclick="searchBooks()" class="btn btn-primary">Search</button>
+      </div>
+    </div>
+
+    <!--  Book Button (Librarian only) -->
+    <div id="addBookSection" style="display:none; margin: 20px 0;">
+      <button onclick="showAddBookForm()" class="btn btn-success">+ Add New Book</button>
+    </div>
+
+    <!-- Book Form (hidden by default) -->
+    <div class="card" id="addBookForm" style="display:none;">
+      <h3>Add New Book</h3>
+      <form id="bookForm" onsubmit="createBook(event)">
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="bookTitle" required>
+        </div>
+        <div class="form-group">
+          <label>ISBN *</label>
+          <input type="text" id="bookISBN" required>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="bookCategory" required>
+            <option value="">All Categories</option>
+  <option value="Biography">Biography</option>
+  <option value="Cookbook">Cookbook</option>
+  <option value="Crime">Crime</option>
+  <option value="Dystopian">Dystopian</option>
+  <option value="Erotica">Erotica</option>
+  <option value="Fairy Tale">Fairy Tale</option>
+  <option value="Fantasy">Fantasy</option>
+  <option value="Fiction">Fiction</option>
+  <option value="Graphic Novel">Graphic Novel</option>
+  <option value="Historical Fiction">Historical Fiction</option>
+  <option value="History">History</option>
+  <option value="Horror">Horror</option>
+  <option value="Humor">Humor</option>
+  <option value="Memoir">Memoir</option>
+  <option value="Mystery">Mystery</option>
+  <option value="Non-Fiction">Non-Fiction</option>
+  <option value="Paranormal">Paranormal</option>
+  <option value="Philosophy">Philosophy</option>
+  <option value="Romance">Romance</option>
+  <option value="Satire">Satire</option>
+  <option value="Science">Science</option>
+  <option value="Steampunk">Steampunk</option>
+  <option value="Thriller">Thriller</option>
+  <option value="Western">Western</option>
+  <option value="Young Adult">Young Adult</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Author ID *</label>
+          <input type="text" id="bookAuthorId" required placeholder="Enter author ObjectId">
+          <small>Get author ID from database or create new author first</small>
+        </div>
+        <div class="form-group">
+          <label>Publisher</label>
+          <input type="text" id="bookPublisher">
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" id="bookYear" min="1800" max="2025">
+        </div>
+        <div class="form-group">
+          <label>Pages</label>
+          <input type="number" id="bookPages" min="1">
+        </div>
+        <div class="form-group">
+          <label>Language</label>
+          <select id="bookLanguage">
+            <option value="English">English</option>
+            <option value="Kazakh">Kazakh</option>
+            <option value="Russian">Russian</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Copies</label>
+          <input type="number" id="bookCopies" min="1" value="1">
+        </div>
+        <button type="submit" class="btn btn-primary">Add Book</button>
+        <button type="button" onclick="hideAddBookForm()" class="btn btn-secondary">Cancel</button>
+      </form>
+      <div id="bookFormMessage" class="message"></div>
+    </div>
+
+    <!-- Books List -->
+    <div id="booksList"></div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="pagination"></div>
+
+    <!-- Book Detail Modal -->
+    <div id="bookModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeBookModal()">&times;</span>
+        <div id="bookDetails"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/books.js"></script>
+</body>
+</html>

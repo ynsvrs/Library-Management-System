@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrowings - Library Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1>📚 Library Management System</h1>
+      <div id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="books.html">Books</a>
+        <a href="members.html" id="membersLink">Members</a>
+        <a href="borrowings.html" id="borrowingsLink">Borrowings</a>
+        <button id="logoutBtn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Borrowings Management</h2>
+
+    <!-- Issue Book Form (Librarian only) -->
+    <div class="card" id="issueBookSection" style="display:none;">
+      <h3>Issue New Book</h3>
+      <form id="issueForm" onsubmit="issueBook(event)">
+        <div class="form-group">
+          <label>Book ID *</label>
+          <input type="text" id="issueBookId" required placeholder="Enter book ObjectId">
+          <small>Get book ID from Books page</small>
+        </div>
+        <div class="form-group">
+          <label>Member ID *</label>
+          <input type="text" id="issueMemberId" required placeholder="Enter member ObjectId">
+          <small>Get member ID from Members page</small>
+        </div>
+        <div class="form-group">
+          <label>Due Days</label>
+          <input type="number" id="issueDueDays" value="14" min="1" max="90">
+          <small>Default: 14 days</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Issue Book</button>
+      </form>
+      <div id="issueMessage" class="message"></div>
+    </div>
+
+    <!-- Statistics (Librarian only) -->
+    <div id="statisticsSection" style="display:none;">
+      <h3>Borrowing Statistics</h3>
+      <div class="stats-grid" id="statsGrid"></div>
+      
+      <div class="card">
+        <h4>Popular Books</h4>
+        <div id="popularBooksList"></div>
+      </div>
+    </div>
+
+    <!-- Borrowings List -->
+    <div class="card">
+      <h3>My Borrowings</h3>
+      <div id="borrowingsList"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/borrowings.js"></script>
+</body>
+</html>

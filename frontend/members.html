@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Members - Library Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1>📚 Library Management System</h1>
+      <div id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="books.html">Books</a>
+        <a href="members.html" id="membersLink">Members</a>
+        <a href="borrowings.html" id="borrowingsLink">Borrowings</a>
+        <button id="logoutBtn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Members Management</h2>
+
+    <!-- Member Search Section (Librarian Only) -->
+    <div id="memberManagementSection" style="display:none;">
+      <div class="card">
+        <h3>Search Members</h3>
+        <div class="search-bar">
+          <input type="text" id="memberSearch" placeholder="Search by name, email, or ID...">
+          <button onclick="searchMembers()" class="btn btn-primary">Search</button>
+        </div>
+        <div id="allMembersList" style="margin-top: 20px;">
+          <p>Enter a search term to find members (minimum 2 characters)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Profile Section (Always shown) -->
+    <div class="card">
+      <h3>My Profile</h3>
+      <div id="profileSection">
+        <p>Loading profile...</p>
+      </div>
+      <button onclick="showEditProfile()" class="btn btn-primary">Edit Profile</button>
+    </div>
+
+    <!-- Edit Profile Form (hidden by default) -->
+    <div class="card" id="editProfileForm" style="display:none;">
+      <h3>Edit Profile</h3>
+      <form id="profileForm" onsubmit="updateProfile(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="editName">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="editEmail">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="editPhone">
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="editAddress">
+        </div>
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+        <button type="button" onclick="hideEditProfile()" class="btn btn-secondary">Cancel</button>
+      </form>
+      <div id="profileMessage" class="message"></div>
+    </div>
+
+    <!-- Borrowing History -->
+    <div class="card">
+      <h3>My Borrowing History</h3>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- Member Details Modal -->
+    <div id="memberDetailsModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeMemberDetailsModal()">&times;</span>
+        <div id="memberDetailsContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/members.js"></script>
+</body>
+</html>

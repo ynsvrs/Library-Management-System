@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1>📚 Library Management System</h1>
+      <div id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="books.html">Books</a>
+        <a href="members.html" id="membersLink" style="display:none;">Members</a>
+        <a href="borrowings.html" id="borrowingsLink" style="display:none;">Borrowings</a>
+        <button id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Welcome to Library Management System</h2>
+      <p>Manage books, members, and borrowings efficiently</p>
+    </div>
+
+    <!-- Login/Register Section -->
+    <div id="authSection">
+      <div class="card">
+        <h3>Member Login</h3>
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Login</button>
+          <p class="text-center" style="margin-top: 10px;">
+            Don't have an account? 
+            <a href="#" onclick="showRegister(); return false;">Register</a>
+          </p>
+        </form>
+        <div id="loginMessage" class="message"></div>
+      </div>
+
+      <!-- Register Form (hidden by default) -->
+      <div class="card" id="registerCard" style="display:none;">
+        <h3>Register New Member</h3>
+        <form id="registerForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="regPhone" placeholder="+77012345678">
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" id="regAddress">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" required>
+          </div>
+          <div class="form-group">
+            <label>Membership Type</label>
+            <select id="regMembershipType">
+              <option value="Standard">Standard (5 books)</option>
+              <option value="Premium">Premium (10 books)</option>
+              <option value="Student">Student (5 books)</option>
+              <option value="Senior">Senior (7 books)</option>
+              <option value="Family">Family (15 books)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Register</button>
+          <p class="text-center" style="margin-top: 10px;">
+            Already have an account? 
+            <a href="#" onclick="showLogin(); return false;">Login</a>
+          </p>
+        </form>
+        <div id="registerMessage" class="message"></div>
+      </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div id="welcomeSection" style="display:none;">
+      <div class="card">
+        <h3>Welcome, <span id="userName"></span>!</h3>
+        <p>Role: <span id="userRole"></span></p>
+        <p>Email: <span id="userEmail"></span></p>
+        <div style="margin-top: 20px;">
+          <a href="books.html" class="btn btn-primary">Browse Books</a>
+          <a href="members.html" class="btn btn-secondary" id="manageMembersBtn" style="display:none;">Manage Members</a>
+          <a href="borrowings.html" class="btn btn-secondary" id="manageBorrowingsBtn" style="display:none;">Manage Borrowings</a>
+        </div>
+      </div>
+
+      <!-- Quick Stats (for librarians) -->
+      <div id="statsSection" style="display:none; margin-top: 20px;">
+        <h3>Quick Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h4 id="totalBooks">0</h4>
+            <p>Total Books</p>
+          </div>
+          <div class="stat-card">
+            <h4 id="totalMembers">0</h4>
+            <p>Active Members</p>
+          </div>
+          <div class="stat-card">
+            <h4 id="activeBorrowings">0</h4>
+            <p>Active Borrowings</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    function showRegister() {
+      document.getElementById('loginForm').parentElement.style.display = 'none';
+      document.getElementById('registerCard').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('loginForm').parentElement.style.display = 'block';
+      document.getElementById('registerCard').style.display = 'none';
+    }
+
+    // Check if already logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      
+      const token = localStorage.getItem('token');
+      if (token) {
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('welcomeSection').style.display = 'block';
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('userName').textContent = user.full_name;
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('userEmail').textContent = user.email;
+        
+        if (user.role === 'librarian' || user.role === 'admin') {
+          document.getElementById('manageMembersBtn').style.display = 'inline-block';
+          document.getElementById('manageBorrowingsBtn').style.display = 'inline-block';
+          document.getElementById('statsSection').style.display = 'block';
+          loadStatistics();
+        }
+      }
+    });
+
+    async function loadStatistics() {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/borrowings/statistics`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          document.getElementById('totalBooks').textContent = result.data.overview.total_books;
+          document.getElementById('totalMembers').textContent = result.data.overview.total_active_members;
+          
+          const borrowedStatus = result.data.borrowing_status.find(s => s.status === 'borrowed');
+          document.getElementById('activeBorrowings').textContent = borrowedStatus ? borrowedStatus.count : 0;
+        }
+      } catch (error) {
+        console.error('Error loading statistics:', error);
+      }
+    }
+  </script>
+</body>
+</html>
